@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#101a38" />
+  <title>AMOR BAJO CERO — El amor siempre encuentra el camino a casa</title>
+  <meta name="description" content="AMOR BAJO CERO: un videojuego 2D de plataformas en pixel art sobre el amor, la esperanza y el camino de vuelta a casa. Creado por Gabu." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Crisp 16:9 Pixel-Art Canvas -->
+    <canvas id="game-canvas" width="640" height="360"></canvas>
+
+    <!-- Portrait Orientation Prompt (Mobile) -->
+    <div id="rotate-overlay" class="overlay hidden" aria-hidden="true">
+      <div class="panel panel-compact rotate-card">
+        <div class="rotate-icon"></div>
+        <h2>Gira tu dispositivo</h2>
+        <p>Para vivir la mejor aventura en <strong>Amor bajo cero</strong>, coloca tu pantalla en horizontal.</p>
+      </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-overlay" class="overlay">
+      <div class="loading-box">
+        <div class="pixel-heart-lg pulse"></div>
+        <h1>AMOR BAJO CERO</h1>
+        <p class="subtitle">Preparando el viaje...</p>
+        <div class="loading-bar"><div id="loading-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="menu-screen" class="screen hidden" aria-label="Menú principal">
+      <div class="menu-content">
+        <div class="title-lockup">
+          <div class="title-hearts" aria-hidden="true">
+            <span class="mini-heart"></span>
+            <span class="title-kicker">UNA AVENTURA BAJO LA AURORA</span>
+            <span class="mini-heart"></span>
+          </div>
+          <h1 class="game-title">AMOR BAJO CERO</h1>
+          <p class="game-subtitle">El amor siempre encuentra el camino a casa.</p>
+        </div>
+
+        <nav class="menu-buttons">
+          <button id="btn-play" class="btn btn-primary" type="button">Jugar</button>
+          <button id="btn-levels" class="btn btn-secondary" type="button">Seleccionar nivel</button>
+          <button id="btn-settings" class="btn btn-secondary" type="button">Configuración</button>
+          <button id="btn-credits" class="btn btn-secondary" type="button">Créditos</button>
+        </nav>
+      </div>
+      <div class="menu-footer">© 2026 Gabu · Para el amor de mi vida</div>
+    </section>
+
+    <!-- LEVEL SELECT -->
+    <section id="levels-screen" class="screen hidden" aria-label="Seleccionar nivel">
+      <div class="panel panel-wide">
+        <header class="panel-header">
+          <h2>Seleccionar nivel</h2>
+          <button class="btn-icon-close" data-back="menu" type="button" aria-label="Volver">✕</button>
+        </header>
+        <div class="level-parts">
+          <div class="level-part">
+            <h3 class="part-title part-antarctica">Parte I · Antártida</h3>
+            <div id="levels-part-1" class="level-grid"></div>
+          </div>
+          <div class="level-part">
+            <h3 class="part-title part-cavern">Parte II · Cavernas congeladas</h3>
+            <div id="levels-part-2" class="level-grid"></div>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-secondary btn-sm" data-back="menu" type="button">Volver al menú</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings-screen" class="screen hidden" aria-label="Configuración">
+      <div class="panel panel-compact">
+        <header class="panel-header">
+          <h2>Configuración</h2>
+          <button class="btn-icon-close" data-back="menu" type="button" aria-label="Volver">✕</button>
+        </header>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <label for="slider-music">Música</label>
+            <button id="btn-mute-music" class="btn-chip" type="button">Activa</button>
+          </div>
+          <input id="slider-music" type="range" min="0" max="100" value="65" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-label">
+            <label for="slider-sfx">Efectos de sonido</label>
+            <button id="btn-mute-sfx" class="btn-chip" type="button">Activos</button>
+          </div>
+          <input id="slider-sfx" type="range" min="0" max="100" value="80" />
+        </div>
+
+        <div class="controls-hint">
+          <p><strong>Controles PC:</strong> A/D o Flechas · Shift correr · Espacio/W/↑ saltar · Esc pausa</p>
+        </div>
+
+        <div class="panel-actions split">
+          <button id="btn-reset-save" class="btn btn-danger btn-sm" type="button">Reiniciar progreso</button>
+          <button class="btn btn-primary btn-sm" data-back="menu" type="button">Listo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFIRM RESET MODAL (never browser confirm()) -->
+    <div id="confirm-reset-modal" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="panel panel-compact">
+        <h3>¿Reiniciar progreso?</h3>
+        <p class="modal-copy">Se volverán a bloquear los niveles 2 al 10 y empezarás de nuevo desde el principio.</p>
+        <div class="panel-actions split">
+          <button id="btn-reset-cancel" class="btn btn-secondary btn-sm" type="button">Cancelar</button>
+          <button id="btn-reset-confirm" class="btn btn-danger btn-sm" type="button">Sí, reiniciar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREDITS -->
+    <section id="credits-screen" class="screen hidden" aria-label="Créditos">
+      <div class="panel panel-compact credits-panel">
+        <header class="panel-header">
+          <h2>Créditos</h2>
+          <button class="btn-icon-close" data-back="menu" type="button" aria-label="Volver">✕</button>
+        </header>
+        <div class="credits-body">
+          <div class="pixel-heart-lg" aria-hidden="true"></div>
+          <h3 class="credits-title">AMOR BAJO CERO</h3>
+          <p class="credits-role">Creado por:<br /><strong>Gabu</strong></p>
+          <p class="credits-sub">Diseño, historia y desarrollo.</p>
+          <p class="credits-ded">Dedicado al amor de mi vida.</p>
+          <blockquote class="credits-quote">“Porque no importa lo difícil que sea el camino, siempre encontraré la manera de volver a ti.”</blockquote>
+          <p class="credits-audio-note">Música original y efectos sintetizados mediante Web Audio API. Arte pixel art original.</p>
+          <p class="credits-copy">© 2026 Gabu.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-primary btn-sm" data-back="menu" type="button">Volver al menú</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IN-GAME HUD (Strictly 3 hearts, Level name & number, Progress bar, Pause) -->
+    <div id="hud" class="hidden" aria-live="polite">
+      <div class="hud-left" id="hud-hearts" aria-label="Corazones">
+        <span class="hud-heart full"></span>
+        <span class="hud-heart full"></span>
+        <span class="hud-heart full"></span>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-level-label">Nivel 1 · El comienzo del viaje</div>
+        <div class="hud-progress-track">
+          <div id="hud-progress-fill"></div>
+          <div id="hud-progress-marker"></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-pause" class="hud-pause-btn" type="button" aria-label="Pausar juego">
+          <span class="hud-pause-icon"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CINEMATIC SKIP BUTTON -->
+    <div id="cinematic-ui" class="hidden">
+      <button id="btn-skip-cinematic" class="btn-skip" type="button">Omitir ›</button>
+    </div>
+
+    <!-- LEVEL COMPLETE BRIEF BANNER -->
+    <div id="level-banner" class="hidden">
+      <div class="banner-card">
+        <span class="mini-heart"></span>
+        <span id="level-banner-text">¡Nivel completado!</span>
+        <span class="mini-heart"></span>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU -->
+    <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Pausa">
+      <div class="panel panel-compact">
+        <h2>Pausa</h2>
+        <div class="pause-buttons">
+          <button id="btn-resume" class="btn btn-primary" type="button">Continuar</button>
+          <button id="btn-restart" class="btn btn-secondary" type="button">Reiniciar nivel</button>
+          <button id="btn-quit" class="btn btn-secondary" type="button">Volver al menú</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL DEDICATION SCREEN -->
+    <section id="dedication-screen" class="screen hidden" aria-label="Dedicatoria final">
+      <div class="dedication-card">
+        <div class="dedication-frame">
+          <img id="dedication-img" src="assets/backgrounds/dedication.jpg" alt="Dos pingüinos abrazándose junto a sus dos bebés bajo la aurora boreal" />
+        </div>
+        <div class="dedication-text">
+          <div class="title-hearts" aria-hidden="true">
+            <span class="mini-heart"></span>
+            <span class="ded-kicker">AMOR BAJO CERO</span>
+            <span class="mini-heart"></span>
+          </div>
+          <p id="dedication-message">“Espero que te haya gustado el juego, mi vida. Te ama muchísimo Gabu”</p>
+          <div class="dedication-actions">
+            <button id="btn-ded-menu" class="btn btn-primary btn-sm" type="button">Volver al menú</button>
+            <button id="btn-ded-credits" class="btn btn-secondary btn-sm" type="button">Créditos</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOBILE TOUCH CONTROLS -->
+    <div id="touch-controls" class="hidden" aria-label="Controles táctiles">
+      <div class="touch-group touch-left">
+        <button id="touch-left" class="touch-btn" type="button" aria-label="Izquierda">◀</button>
+        <button id="touch-right" class="touch-btn" type="button" aria-label="Derecha">▶</button>
+      </div>
+      <div class="touch-group touch-right">
+        <button id="touch-run" class="touch-btn touch-run" type="button" aria-label="Correr">CORRER</button>
+        <button id="touch-jump" class="touch-btn touch-jump" type="button" aria-label="Saltar">SALTAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Modules -->
+  <script src="js/config.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/level-data.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/cinematics.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
